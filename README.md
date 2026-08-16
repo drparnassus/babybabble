@@ -2,14 +2,16 @@
 
 Parent-facing Android app: record or import a short session, get a playable board of a child’s vocalizations, processed on-device. Nothing in the core product leaves the phone.
 
-App source is not in the repo yet.
+Android app source is in `:app` and `:processing`.
 
 ## Map
 
 | Path | In git? | What it is |
 |---|---|---|
 | This README | yes | Workspace map |
-| `.gitignore` | yes | Ignores planning docs, `/local/` audio, env files |
+| `.gitignore` | yes | Ignores planning docs, `/local/` audio, env files, Android build output |
+| `app/` | yes | Android UI module (`com.drparnassus.babybabble`) |
+| `processing/` | yes | JVM analysis module (no Android UI) |
 | `docs/planning/` | **no** (local only) | Product and tech spec |
 | `local/` | **no** | Optional PC test recordings (never commit) |
 
@@ -29,7 +31,7 @@ If a live file and an old file disagree, the live file wins. Do not reopen **Loc
 1. Read [`docs/planning/README.md`](docs/planning/README.md) (includes the doc protocol), then the three live files.
 2. Ask **labeled** questions (`**A.**` …) only for gaps that are not in those docs. Do not fill gaps by guessing.
 3. Keep the doc system current as you work (see protocol below). Do not create new markdown files unless the user asks.
-4. Next implementation work is **spike 1** in `TECHNICAL_APPROACH.md`: Android project shell (`com.drparnassus.babybabble`, Kotlin, Compose, Room, `:app` + `:processing`). No ML in that spike.
+4. Next implementation work is **spike 2** in `TECHNICAL_APPROACH.md`: ingest (record and import audio/video → 16 kHz mono PCM). Time it on the A15.
 
 ### Doc protocol (also in `docs/planning/README.md`)
 
@@ -42,3 +44,7 @@ If a live file and an old file disagree, the live file wins. Do not reopen **Loc
 ## Status
 
 Private GitHub remote exists. Planning is intentionally not pushed.
+
+**Spike 1 is done and verified in Android Studio Quail 3:** first-launch child name (birth date optional), then an empty home. No record/import yet. No ML.
+
+Next: **spike 2** (ingest) in `docs/planning/TECHNICAL_APPROACH.md`.

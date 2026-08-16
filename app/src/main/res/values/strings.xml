@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BabyBabble</string>
+    <string name="first_launch_subtitle">Name the child you will record. You can add more children later.</string>
+    <string name="child_name_label">Child name</string>
+    <string name="child_name_required">A name is required</string>
+    <string name="birth_date_label">Birth date</string>
+    <string name="birth_date_optional">Optional</string>
+    <string name="birth_date_pick">Choose birth date</string>
+    <string name="birth_date_clear">Clear birth date</string>
+    <string name="birth_date_confirm">Save</string>
+    <string name="birth_date_cancel">Cancel</string>
+    <string name="first_launch_continue">Continue</string>
+    <string name="home_empty_title">No sessions yet</string>
+    <string name="home_empty_body">When you record or import a session, it will show up here.</string>
+</resources>
