@@ -16,3 +16,9 @@ Desktop.ini
 # Logs and dependencies (when a stack is added)
 *.log
 node_modules/
+
+# planning docs
+/docs/planning/
+
+# Local test recordings (never commit child audio)
+/local/ 
