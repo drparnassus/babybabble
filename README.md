@@ -26,9 +26,18 @@ If a live file and an old file disagree, the live file wins. Do not reopen **Loc
 
 ## For agents
 
-1. Read the planning README, then the three live files.
-2. Ask labeled questions only for gaps that are not in those docs.
-3. Next implementation work is **spike 1** in `TECHNICAL_APPROACH.md`: Android project shell (`com.drparnassus.babybabble`, Kotlin, Compose, Room, `:app` + `:processing`). No ML in that spike.
+1. Read [`docs/planning/README.md`](docs/planning/README.md) (includes the doc protocol), then the three live files.
+2. Ask **labeled** questions (`**A.**` …) only for gaps that are not in those docs. Do not fill gaps by guessing.
+3. Keep the doc system current as you work (see protocol below). Do not create new markdown files unless the user asks.
+4. Next implementation work is **spike 1** in `TECHNICAL_APPROACH.md`: Android project shell (`com.drparnassus.babybabble`, Kotlin, Compose, Room, `:app` + `:processing`). No ML in that spike.
+
+### Doc protocol (also in `docs/planning/README.md`)
+
+- **Locked** lives only in `DECISIONS.md`. Changing a lock means editing that list, then the matching live spec. Detail stays in `PRODUCT_BRIEF.md` (product/UX) or `TECHNICAL_APPROACH.md` (stack/pipeline/spikes). Keep `DECISIONS.md` short.
+- After a spike or implementation that **answers an unknown**, move it to Locked (or record the result in the technical approach) and drop it from Open / Unknowns.
+- This **README** (git): update the map, status, or “next work” line when those change. Do not paste the full spec here.
+- **Never** commit `docs/planning/` or `local/` (child audio). Never `git add -f` those paths.
+- Archive/parking-lot files: do not update as if they were the spec. Optional: add an idea to `IDEAS.md` only if the user wants it parked.
 
 ## Status
 
