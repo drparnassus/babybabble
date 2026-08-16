@@ -16,7 +16,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             BabyBabbleTheme {
                 val viewModel: MainViewModel = viewModel(
-                    factory = MainViewModel.factory(app.repository),
+                    factory = MainViewModel.factory(app, app.repository),
                 )
                 BabyBabbleRoot(viewModel)
             }

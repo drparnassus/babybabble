@@ -37,7 +37,7 @@ enum class SessionStatus {
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("childId")],
+    indices = [Index("childId"), Index("status")],
 )
 data class Session(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -48,6 +48,42 @@ data class Session(
     val errorMessage: String?,
     val createdAtEpochMs: Long,
     val updatedAtEpochMs: Long,
+    val sourceSampleRateHz: Int? = null,
+    val durationMs: Long? = null,
+    val decodeDurationMs: Long? = null,
+    val resampleDurationMs: Long? = null,
+    val segmentDurationMs: Long? = null,
+    val clipCount: Int? = null,
+)
+
+@Entity(
+    tableName = "clips",
+    foreignKeys = [
+        ForeignKey(
+            entity = Session::class,
+            parentColumns = ["id"],
+            childColumns = ["sessionId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = Child::class,
+            parentColumns = ["id"],
+            childColumns = ["childId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("sessionId"), Index("childId")],
+)
+data class Clip(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sessionId: Long,
+    val childId: Long,
+    val mediaUri: String,
+    val startMs: Long,
+    val endMs: Long,
+    val label: String? = null,
+    val inLibrary: Boolean = false,
+    val createdAtEpochMs: Long,
 )
 
 @Entity(tableName = "settings")
