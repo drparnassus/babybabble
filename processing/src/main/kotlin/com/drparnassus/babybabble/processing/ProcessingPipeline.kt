@@ -11,4 +11,6 @@ class ProcessingPipeline(
         if (pcm.samples.isEmpty()) return emptyList()
         return segmenter.cut(pcm)
     }
+
+    fun filter(yamnetScores: FloatArray): FilterDecision = YamnetGate.decide(yamnetScores)
 }

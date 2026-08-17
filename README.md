@@ -31,7 +31,7 @@ If a live file and an old file disagree, the live file wins. Do not reopen **Loc
 1. Read [`docs/planning/README.md`](docs/planning/README.md) (includes the doc protocol), then the three live files.
 2. Ask **labeled** questions (`**A.**` …) only for gaps that are not in those docs. Do not fill gaps by guessing.
 3. Keep the doc system current as you work (see protocol below). Do not create new markdown files unless the user asks.
-4. Next implementation work is **spike 4** in `TECHNICAL_APPROACH.md`: ungrouped session board + Accept/Review delete. Do not start from the 6-minute video.
+4. Spikes 4–5 are in the tree. Next: more **listen** on short household takes (not the 6-minute video). YAMNet is not enough for Accept. Heavy encoders wait.
 
 ### Doc protocol (also in `docs/planning/README.md`)
 
@@ -49,4 +49,8 @@ Private GitHub remote exists. Planning is intentionally not pushed.
 
 **Spike 3 cut and play is listen-tested** on Galaxy A15 in-app record (developer voice). Energy/pause cuts → source-rate WAVs in `Documents/BabyBabble` via MediaStore → debug playlist. PoC accepted; segmenter fine-tuning not locked. Child / household / import listen tests not reported. No filter. No ML.
 
-Next: **spike 4** (session board + Accept/Review delete) in `docs/planning/TECHNICAL_APPROACH.md`.
+**Spike 4 session board is in the tree.** Ungrouped pads, Accept, Edit (rename/delete/restore drops). Session list is the front door; Accept does not pin a home board. Starred board + Star-pads mode. Default Material 3; visual design still open.
+
+**Spike 5 first-pass filter is in the tree.** YAMNet TFLite in the APK; board shows kept pads; Debug cuts still plays drops. First household listen (long video): speech drops were mostly adult talk, with a few real baby false drops; the board still had junk (door, pans, some Speech-named keeps). Gate not locked. Not the final child-vs-junk method.
+
+Next: more listen on **short household takes**. Accept is still embarrassing. If that holds, a tiny owned classifier is the next filter try — not voc2vec.

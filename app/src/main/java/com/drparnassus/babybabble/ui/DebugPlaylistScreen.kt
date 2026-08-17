@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material3.Card
@@ -50,6 +51,7 @@ fun DebugPlaylistScreen(
     session: Session,
     clips: List<Clip>,
     onBack: () -> Unit,
+    onRestore: (Clip) -> Unit,
     onPlayFailed: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -119,6 +121,11 @@ fun DebugPlaylistScreen(
                         clip = clip,
                         playing = player.playingId == clip.id,
                         onToggle = { player.toggle(clip) },
+                        onRestore = if (!clip.kept) {
+                            { onRestore(clip) }
+                        } else {
+                            null
+                        },
                     )
                 }
             }
@@ -132,6 +139,7 @@ private fun ClipRow(
     clip: Clip,
     playing: Boolean,
     onToggle: () -> Unit,
+    onRestore: (() -> Unit)?,
 ) {
     Card(
         onClick = onToggle,
@@ -158,10 +166,29 @@ private fun ClipRow(
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
-                    text = "${index + 1} · ${formatTimestamp(clip.endMs - clip.startMs)}",
+                    text = if (clip.kept) {
+                        "${index + 1} · ${formatTimestamp(clip.endMs - clip.startMs)}"
+                    } else {
+                        stringResource(
+                            R.string.playlist_dropped,
+                            clip.label ?: stringResource(R.string.playlist_dropped_unknown),
+                        )
+                    },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (clip.kept) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
                 )
+            }
+            if (onRestore != null) {
+                IconButton(onClick = onRestore) {
+                    Icon(
+                        imageVector = Icons.Outlined.Add,
+                        contentDescription = stringResource(R.string.board_restore),
+                    )
+                }
             }
             Icon(
                 imageVector = if (playing) Icons.Outlined.Stop else Icons.Outlined.PlayArrow,
@@ -173,7 +200,7 @@ private fun ClipRow(
     }
 }
 
-private class ClipPlayer(
+internal class ClipPlayer(
     private val context: Context,
     private val onPlayFailed: () -> Unit,
 ) {
@@ -211,7 +238,7 @@ private class ClipPlayer(
             setOnCompletionListener(null)
             setOnErrorListener(null)
             try {
-                stop()
+                reset()
             } catch (_: Exception) {
             }
             release()

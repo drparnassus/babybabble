@@ -16,9 +16,11 @@ import com.drparnassus.babybabble.data.SessionDao
 import com.drparnassus.babybabble.data.SessionStatus
 import com.drparnassus.babybabble.data.Settings
 import com.drparnassus.babybabble.processing.ClipBoundary
+import com.drparnassus.babybabble.processing.PcmBuffer
 import com.drparnassus.babybabble.processing.ProcessingPipeline
 import com.drparnassus.babybabble.processing.Resample
 import com.drparnassus.babybabble.processing.WavIO
+import com.drparnassus.babybabble.processing.YamnetGate
 import com.drparnassus.babybabble.processing.clipSamples
 import kotlinx.coroutines.CancellationException
 import java.io.File
@@ -137,15 +139,27 @@ class IngestWorker(
         }
 
         discardOutputs(session.id, clipDao)
-        val written = writeClips(
-            session = session,
-            sourceSamples = sourcePcm.samples,
-            sourceRateHz = sourcePcm.sampleRateHz,
-            boundaries = boundaries,
-            inLibrary = settings.autoAddToLibrary,
-            clipDao = clipDao,
-            shouldAbort = { shouldAbort(session.id, dao) },
-        )
+        val yamnet = try {
+            YamnetInterpreter(applicationContext)
+        } catch (e: Exception) {
+            Log.w(TAG, "YAMNet unavailable; keeping all cuts", e)
+            null
+        }
+        val written = try {
+            writeClips(
+                session = session,
+                sourceSamples = sourcePcm.samples,
+                sourceRateHz = sourcePcm.sampleRateHz,
+                analysis = analysis,
+                boundaries = boundaries,
+                inLibrary = settings.autoAddToLibrary,
+                clipDao = clipDao,
+                yamnet = yamnet,
+                shouldAbort = { shouldAbort(session.id, dao) },
+            )
+        } finally {
+            yamnet?.close()
+        }
         if (written == null) {
             cancelSession(session, dao, clipDao)
             return
@@ -162,14 +176,17 @@ class IngestWorker(
                 decodeDurationMs = decodeMs,
                 resampleDurationMs = resampleMs,
                 segmentDurationMs = segmentMs,
-                clipCount = written,
+                filterDurationMs = written.filterMs,
+                clipCount = written.kept,
+                droppedCount = written.dropped,
             ),
         )
         IngestFiles.deleteSession(applicationContext, session.id)
         Log.i(
             TAG,
             "session=${session.id} rate=${decoded.sampleRateHz} durationMs=${decoded.durationMs} " +
-                "decodeMs=$decodeMs resampleMs=$resampleMs segmentMs=$segmentMs clips=$written",
+                "decodeMs=$decodeMs resampleMs=$resampleMs segmentMs=$segmentMs " +
+                "filterMs=${written.filterMs} kept=${written.kept} dropped=${written.dropped}",
         )
         IngestNotifications.notifyDone(applicationContext, notify)
     }
@@ -178,17 +195,37 @@ class IngestWorker(
         session: Session,
         sourceSamples: ShortArray,
         sourceRateHz: Int,
+        analysis: PcmBuffer,
         boundaries: List<ClipBoundary>,
         inLibrary: Boolean,
         clipDao: ClipDao,
+        yamnet: YamnetInterpreter?,
         shouldAbort: () -> Boolean,
-    ): Int? {
+    ): WriteResult? {
+        val pipeline = ProcessingPipeline()
         val temp = File(IngestFiles.sessionDir(applicationContext, session.id), "clip.wav")
         var index = 0
+        var kept = 0
+        var dropped = 0
+        var filterMs = 0L
         for (boundary in boundaries) {
             if (shouldAbort()) return null
             val slice = clipSamples(sourceSamples, sourceRateHz, boundary.startMs, boundary.endMs)
             if (slice.isEmpty()) continue
+            val analysisSlice = clipSamples(
+                analysis.samples,
+                analysis.sampleRateHz,
+                boundary.startMs,
+                boundary.endMs,
+            )
+            val filterStarted = System.nanoTime()
+            val decision = if (yamnet != null && analysisSlice.isNotEmpty()) {
+                pipeline.filter(yamnet.score(analysisSlice))
+            } else {
+                null
+            }
+            filterMs += (System.nanoTime() - filterStarted) / 1_000_000L
+            val isKept = decision?.kept ?: true
             WavIO.writeMono16(temp, slice, sourceRateHz)
             val displayName = ClipStore.displayName(session.id, index, boundary.startMs)
             val uri = ClipStore.publishWav(applicationContext, temp, displayName)
@@ -199,15 +236,24 @@ class IngestWorker(
                     mediaUri = uri.toString(),
                     startMs = boundary.startMs,
                     endMs = boundary.endMs,
-                    inLibrary = inLibrary,
+                    label = decision?.let { YamnetGate.label(it.topIndex) },
+                    inLibrary = inLibrary && isKept,
+                    kept = isKept,
                     createdAtEpochMs = System.currentTimeMillis(),
                 ),
             )
+            if (isKept) kept++ else dropped++
             index++
         }
         if (temp.exists()) temp.delete()
-        return index
+        return WriteResult(kept, dropped, filterMs)
     }
+
+    private data class WriteResult(
+        val kept: Int,
+        val dropped: Int,
+        val filterMs: Long,
+    )
 
     private fun shouldAbort(
         sessionId: Long,

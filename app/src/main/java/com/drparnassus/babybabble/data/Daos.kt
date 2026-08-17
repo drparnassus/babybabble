@@ -59,8 +59,20 @@ interface ClipDao {
     @Query("SELECT * FROM clips WHERE sessionId = :sessionId ORDER BY startMs ASC, id ASC")
     suspend fun getForSession(sessionId: Long): List<Clip>
 
-    @Insert
+    @Query("SELECT * FROM clips WHERE id = :id")
+    suspend fun getById(id: Long): Clip?
+
+    @Query("SELECT * FROM clips WHERE childId = :childId AND favorited = 1 ORDER BY createdAtEpochMs DESC, id DESC")
+    fun observeFavorited(childId: Long): Flow<List<Clip>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(clip: Clip): Long
+
+    @Update
+    suspend fun update(clip: Clip)
+
+    @Query("DELETE FROM clips WHERE id = :id")
+    suspend fun deleteById(id: Long)
 
     @Query("DELETE FROM clips WHERE sessionId = :sessionId")
     suspend fun deleteForSession(sessionId: Long)
@@ -76,4 +88,7 @@ interface SettingsDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(settings: Settings)
+
+    @Update
+    suspend fun update(settings: Settings)
 }

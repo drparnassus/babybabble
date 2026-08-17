@@ -54,6 +54,10 @@ data class Session(
     val resampleDurationMs: Long? = null,
     val segmentDurationMs: Long? = null,
     val clipCount: Int? = null,
+    val accepted: Boolean = false,
+    val filterDurationMs: Long? = null,
+    val droppedCount: Int? = null,
+    val title: String? = null,
 )
 
 @Entity(
@@ -83,6 +87,8 @@ data class Clip(
     val endMs: Long,
     val label: String? = null,
     val inLibrary: Boolean = false,
+    val kept: Boolean = true,
+    val favorited: Boolean = false,
     val createdAtEpochMs: Long,
 )
 
@@ -91,6 +97,8 @@ data class Settings(
     @PrimaryKey val id: Int = SINGLETON_ID,
     val autoAddToLibrary: Boolean = true,
     val notifyOnComplete: Boolean = true,
+    /** Unused. Left in Room from a session-pin front door we dropped. */
+    val homeSessionId: Long? = null,
 ) {
     companion object {
         const val SINGLETON_ID = 1

@@ -11,7 +11,7 @@ data class EnergySegmenterConfig(
     val hopMs: Int = 10,
     val minEventMs: Int = 180,
     val mergeGapMs: Int = 280,
-    val padMs: Int = 80,
+    val padMs: Int = 100,
     val maxEventMs: Int = 12_000,
     val noisePercentile: Double = 0.20,
     val thresholdRatio: Double = 3.0,
